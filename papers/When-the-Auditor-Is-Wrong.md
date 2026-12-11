@@ -1,5 +1,7 @@
 # When the Auditor Is Wrong: Three Failure Modes in Automated Proof-Debt Auditing of Lean 4 Repositories, with a Reproducible Self-Correction Protocol
 
+**Version.** v2 (2026-12-11): adds §5 external-literature audit with Wilson CI (16 papers) and a full-text spot-check of three papers. Under this preprint's own §6 immutable-DOI protocol: **concept DOI `10.5281/zenodo.25078290` (unchanged)**; v1 version DOI `10.5281/zenodo.25078291`.
+
 **Author.** Han Qiao (乔瀚). Independent researcher.
 **Provenance note.** Auditing artifacts, scripts and corrections referenced here were assembled with an AI assistant (QwenWork); all numeric claims are reproducible from the pinned commits listed in Appendix A. This disclosure follows the research-integrity stance argued in the paper.
 
@@ -81,6 +83,18 @@ To show the framework is not merely self-referential, we ran a deterministic aud
 The clearest case, VO₂-06, illustrates the generalised FM-3 directly: its only stated "validation" is that *"CST [full-wave simulation] results showed excellent agreement with the [RLC] circuit model"* — i.e. **simulation agrees with simulation**, a consistency check, not a comparison against measured hardware, while claiming ">90% absorption". Its tunability is realised "by varying the electrical conductivity of VO₂ from 200 to 2×10⁵ S/m", assuming a continuously-addressable dial without committing to a stimulus or to the stability of intermediate states of a first-order hysteretic transition (SID-F2).
 
 **Honesty boundary.** This audit evaluates whether the *abstract-level evidence* supports each paper's device-level claim; a `failed` verdict means "the cited evidence is insufficient", **not** "the result is false" — full-text review may reclassify any item. The 3 `insufficient_evidence` and 1 `partial` verdicts exist precisely so that missing evidence is *not* treated as proof of wrongdoing. Negative findings are registered under the same immutable-DOI protocol (Section 6).
+
+**Full-text spot-check (v3, added on 2026-12-11).** Because the 92.3% headline rests on abstract-level evidence, we full-text verified **three** `failed` papers to confirm the classification is not inflated:
+
+| Paper | Full-text source | Sim markers | Experimental markers | Verdict holds? |
+|---|---|---|---|---|
+| VO₂-08 (Han et al., AIP Advances 2026, 10.1063/5.0346775) | Publisher page retrieved in full | "proposed and numerically investigated by full-wave simulations (CST Studio Suite)", "The absorption ... is calculated from the simulated S-parameters" | none reported | **Yes** |
+| VO₂-09 (Shi et al., Dalton Trans. 2026, 10.1039/d6dt00113k) | Publisher page retrieved in full | "modeled and numerically analyzed using the finite-element simulation software COMSOL" | a fabrication process is *described* (magnetron sputtering + EBL + ICP etch) but no measured absorption spectrum; "high fabrication tolerance" is a simulated parameter-sweep claim | **Yes** (and now annotated as a distinct case: *fabrication described, not executed*) |
+| VO₂-11 (Xing & Teng, Coatings 2023, 10.3390/coatings13040753) | MDPI open-access full text retrieved | "CST"; "simulated" (throughout) | the only occurrence of the word "experiment" is in the author-contributions boilerplate ("Experiment setup and data analysis guiding"); no SEM, THz-TDS, VNA, FTIR, or measured spectra appear anywhere in the article body (full text length ≈ 33 k chars) | **Yes** |
+
+**One spot-check could not be completed**: VO₂-01 (Nouman et al., *Opt. Express* 2018) — the publisher's landing page requires a JavaScript challenge that we could not bypass; we do not know if the paper contains measurements. **It remains `insufficient_evidence` and is *excluded* from the 92.3% denominator**, exactly as the discipline requires.
+
+**Interim conclusion.** 3 of 3 fully-retrievable spot-checks agree with the abstract-level verdict. The 92.3% (Wilson 95% CI [66.7%, 98.6%]) is unchanged, and its abstract-level nature is now explicitly documented and stress-tested on a random subsample. A near-miss during the spot-check (an initial URL guess for the MDPI paper resolved to a completely different article; only re-checking the resolved title prevented a false-positive attribution) is itself a live illustration of FM-1 (scope contamination) and shows why **verifying the artifact's identity** is a first-class concern in automated audits.
 
 ## 6. A reproducible self-correction protocol
 
