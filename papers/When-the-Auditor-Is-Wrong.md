@@ -7,7 +7,7 @@
 
 ## Abstract
 
-Syntactic audits of formal-proof repositories — counting `sorry`, `admit`, and `axiom` markers across `.lean` files — are increasingly used to summarise "proof debt". Such tools and their limitations are already documented in prior art; **this note does not claim a new auditing algorithm.** Its contribution is empirical and methodological: we report **three failure modes that we ourselves committed while auditing two public Lean 4 repositories**, give for each a *symptom*, *root cause*, *detection signal*, and *mitigation*, and we describe a **self-correction protocol** that keeps the published record immutable (a stable concept-version DOI that never changes while the numbered versions are corrected) so that retractions are traceable rather than silent. Two of the three failures (a ~73× over-count, and a false-zero caused by a missing regex flag) are dangerous precisely because **they make the tool look like it succeeded**. We argue that proof-debt audit pipelines should ship with baseline bounds, contamination guards, and a semantic-reachability step, and we release the corrected counts, scripts, and issue trail as a reusable case study.
+Syntactic audits of formal-proof repositories — counting `sorry`, `admit`, and `axiom` markers across `.lean` files — are increasingly used to summarise "proof debt". Such tools and their limitations are already documented in prior art; **this note does not claim a new auditing algorithm.** Its contribution is empirical and methodological: we report **three failure modes that we ourselves committed while auditing two public Lean 4 repositories**, give for each a *symptom*, *root cause*, *detection signal*, and *mitigation*, and we describe a **self-correction protocol** that keeps the published record immutable (a stable concept-version DOI that never changes while the numbered versions are corrected) so that retractions are traceable rather than silent. Two of the three failures (a ~73× over-count, and a false-zero caused by a missing regex flag) are dangerous precisely because **they make the tool look like it succeeded**. We argue that proof-debt audit pipelines should ship with baseline bounds, contamination guards, and a semantic-reachability step. The third failure — *syntax does not imply semantics* — is shown to generalise beyond formal proofs to the *simulation-is-not-measurement* fallacy; we demonstrate the whole discipline on an **external, non-self corpus**: a deterministic audit of six published vanadium-dioxide (VO₂) terahertz metasurface papers, registering the negative findings under the same immutable-DOI protocol. We release the corrected counts, scripts, and issue trail as a reusable case study.
 
 **Keywords.** formal proofs; Lean 4; proof debt; reproducible research; research integrity; self-correction; tool failure modes.
 
@@ -66,7 +66,19 @@ For each pinned source we: (1) obtain an exact tarball at a fixed commit and rec
 **Detection signal.** A raw declaration count that disagrees with the `#print axioms` reachability set.
 **Mitigation.** Treat `^axiom` counting as a *screening* metric only; the *reported* metric should be the reachable-footprint intersection with headline theorems, and vacuity checks (`: True := trivial`-style) should be flagged.
 
-## 5. A reproducible self-correction protocol
+**Generalisation.** FM-3 is a special case of a broader fallacy: **a syntactic/numerical artefact standing in for the physical/logical property it purports to measure.** In formal proofs this is *declaration ≠ dependency*; in computational materials it is ***simulation ≠ measurement*** — a device-level performance proven by a finite-element or equivalent-circuit model is not empirically confirmed unless compared to fabricated hardware. Indeed the metamaterials literature itself documents this gap (Section 5). Below we show the same audit discipline operating on an *external*, non-self corpus.
+
+## 5. A live application: auditing external metamaterials literature
+
+To show the framework is not merely self-referential, we ran a deterministic audit over **six publicly retrievable VO₂ terahertz metasurface papers**, encoding only each paper's verbatim abstract-level claims and applying the same failure-mode rules (SID-F2 premise smuggling, SID-F7 self-validation, SID-F8 base-rate plateau). This is the "first real-data" milestone the *garden-audit-live* line had been waiting on.
+
+**Result.** Of six papers: **3 judged `failed`** (device-level claims lacking measurement), **2 judged `insufficient_evidence`** (abstracts truncated — the tool *refuses to convict on absent evidence*, applying the anti-fabrication rule), **1 judged `partial`** (fabrication present; actuation mechanism unstated).
+
+The clearest case, VO₂-06, illustrates the generalised FM-3 directly: its only stated "validation" is that *"CST [full-wave simulation] results showed excellent agreement with the [RLC] circuit model"* — i.e. **simulation agrees with simulation**, a consistency check, not a comparison against measured hardware, while claiming ">90% absorption" (a field base rate). Its tunability is likewise realised "by varying the electrical conductivity of VO₂ from 200 to 2×10⁵ S/m", assuming a continuously-addressable conductivity dial without committing to a thermal/electrical/optical stimulus or to the stability of intermediate states of a first-order, hysteretic transition — a textbook SID-F2. This mirrors the field's own acknowledgement of a simulation-to-reality gap in TPMS metamaterials (arXiv 2405.19507), which reports FEM matching experiment only in the linear strain regime and abandons simulation for physical data.
+
+**Honesty boundary.** This audit evaluates whether the *abstract-level evidence* supports each paper's device-level claim; a `failed` verdict means "the cited evidence is insufficient", **not** "the result is false" — full-text review may reclassify any item. The two `insufficient_evidence` verdicts and the `partial` verdict exist precisely so that missing evidence is *not* treated as proof of wrongdoing. Negative findings are registered under the same immutable-DOI protocol (Section 6).
+
+## 6. A reproducible self-correction protocol
 
 Because tools fail, the *record* of what was claimed must be correctable without being rewritten. Our protocol:
 
@@ -77,18 +89,18 @@ Because tools fail, the *record* of what was claimed must be correctable without
 
 This protocol is a thin, operational use of existing platform features (Zenodo versioning, GitHub issues) — its value is the *discipline*, not new machinery.
 
-## 6. Discussion
+## 7. Discussion
 
 Two lessons generalise beyond Lean. First, **the worst bugs are the ones that look like success** — FM-2's false zero and FM-1's inflated total are both credible-looking outputs; a pipeline that only ever *reports* without *bounds and positive controls* is not auditable. Second, **a single integer is the wrong unit of trust**; the defensible unit is a stated bound tied to a reproducible recipe and a pinned source. Syntactic screening + semantic `#print axioms` + manifest-rooted reproduction is the minimal trustworthy stack.
 
-## 7. Threats to validity
+## 8. Threats to validity
 
 - Counts depend on the marker grammar; we publish the bound and the recipe so others can disagree transparently.
 - Mathlib classification is heuristic (name provenance, not full proof-term analysis).
 - The two repositories are not representative of all Lean projects (one is a monorepo, one is small and CI-blessed).
 - We cite prior art for the *concept* of each technique; we do not claim our scripts match their exact semantics.
 
-## 8. Conclusion
+## 9. Conclusion
 
 We documented three real, reproducible failure modes in automated proof-debt auditing — scope contamination, silent zero, and syntax-vs-semantics — each with a detection signal and mitigation, and an immutable-record self-correction protocol. None of the underlying techniques is novel; what this note contributes is a *catalogue of how the auditor itself breaks*, in the spirit of the limitations prior work has explicitly flagged.
 
@@ -103,6 +115,11 @@ We documented three real, reproducible failure modes in automated proof-debt aud
 5. B. A. Nosek, C. R. Ebersole, A. C. DeHaven, D. T. Mellor, "The preregistration revolution," *PNAS*, 115(11):2600–2606, 2018.
 6. Lean community, **Mathlib** v4.29.0 (pinned `8a178386`).
 7. mrdouglasny/seiberg-witten (pinned `57293619`), Apache-2.0.
+8. Nouman et al., "Vanadium dioxide based frequency tunable metasurface filters…," *Opt. Express* 26:12922, 2018. — https://doi.org/10.1364/OE.26.012922
+9. Li, Qi, Su, Wang, "Dynamically tunable terahertz reconfigurable metasurface," *JOSA B* 40(8):1931, 2023. — https://doi.org/10.1364/JOSAB.491612
+10. "Ultra-wideband THz metamaterial absorber based on 2×2 VO₂ nested rings," *Micro and Nanostructures*, 2025. (CST + RLC/ADS simulation.)
+11. "Data-Efficient Discovery of Hyperelastic TPMS Metamaterials…," arXiv 2405.19507 — documents the metamaterials simulation-to-reality gap.
+12. "MetamatBench: Integrating Heterogeneous Data, Computational Tools, and Visual Interface for Metamaterial Discovery," arXiv 2505.20299 — existing metamaterials benchmark.
 
 ## Appendix A — Reproducibility anchors
 
