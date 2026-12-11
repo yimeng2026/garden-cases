@@ -132,3 +132,4 @@ We documented three real, reproducible failure modes in automated proof-debt aud
 - Mathlib: commit `8a178386ffc0f5fef0b77738bb5449d50efeea95` (v4.29.0), 7,871 files / 167,964 declarations.
 - Published record (umbrella, corrected): Zenodo concept `10.5281/zenodo.24912321`; corrected version **v1.11** = `10.5281/zenodo.25056975`.
 - Headline corrected figures for TOE-SYLVA `dfc8b037`: 22,453 `.lean` files; **571** code-region `sorry` (bound [571,579]); **260** axiom declarations; **0** `opaque`; **200** code-region `admit`.
+- **This preprint is deposited at Zenodo** — concept DOI (stable) `10.5281/zenodo.25078290`, version `10.5281/zenodo.25078291` (record 25078291). The deposited files are frozen; any correction is issued as a new version under the unchanged concept DOI (per §6).
